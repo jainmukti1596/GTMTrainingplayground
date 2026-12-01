@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GTM Training Playground</title>
+
+  <!-- PASTE YOUR GTM <head> SNIPPET HERE (Admin > Install Google Tag Manager, first box) -->
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg: #faf8f4;
+      --ink: #1d1b18;
+      --muted: #6b665e;
+      --card: #ffffff;
+      --line: #e7e2d9;
+      --accent: #2f5d50;
+      --accent-soft: #e4eee9;
+      --code-bg: #1d1b18;
+      --code-ink: #d9f2e6;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--ink); line-height: 1.6; }
+    a { color: inherit; text-decoration: none; }
+
+    nav {
+      position: sticky; top: 0; z-index: 10;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 16px 40px; background: rgba(250,248,244,0.92);
+      backdrop-filter: blur(8px); border-bottom: 1px solid var(--line);
+    }
+    .logo { font-family: 'DM Serif Display', serif; font-size: 1.3rem; }
+    .nav-links { display: flex; gap: 28px; font-size: 0.95rem; color: var(--muted); }
+    .nav-links a:hover { color: var(--accent); }
+
+    .hero { max-width: 900px; margin: 0 auto; padding: 100px 40px 80px; text-align: center; }
+    .eyebrow { font-size: 0.75rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--accent); font-weight: 600; margin-bottom: 16px; }
+    .hero h1 { font-family: 'DM Serif Display', serif; font-size: clamp(2.4rem, 6vw, 4rem); line-height: 1.1; margin-bottom: 20px; }
+    .hero h1 em { color: var(--accent); }
+    .hero p { color: var(--muted); font-size: 1.1rem; max-width: 620px; margin: 0 auto 32px; }
+    .btn-row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+    button { font-family: inherit; cursor: pointer; border: none; border-radius: 8px; font-size: 0.95rem; font-weight: 500; transition: transform 0.15s, background 0.15s; }
+    button:active { transform: scale(0.97); }
+    .btn-primary { background: var(--accent); color: #fff; padding: 12px 24px; }
+    .btn-primary:hover { background: #244a40; }
+    .btn-secondary { background: transparent; color: var(--ink); padding: 12px 24px; border: 1px solid var(--line); }
+    .btn-secondary:hover { background: var(--card); }
+
+    section { max-width: 1100px; margin: 0 auto; padding: 70px 40px; }
+    .section-label { font-size: 0.75rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--accent); font-weight: 600; }
+    section h2 { font-family: 'DM Serif Display', serif; font-size: 2rem; margin: 6px 0 32px; }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 20px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 24px; display: flex; flex-direction: column; gap: 10px; }
+    .card .icon { font-size: 1.6rem; }
+    .card h3 { font-size: 1.1rem; }
+    .card p { color: var(--muted); font-size: 0.9rem; flex: 1; }
+    .card code { background: var(--accent-soft); padding: 1px 6px; border-radius: 4px; font-size: 0.85rem; }
+
+    .form-wrap { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 32px; max-width: 640px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+    label { font-size: 0.85rem; font-weight: 500; }
+    input, select, textarea { font-family: inherit; font-size: 0.95rem; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
+    input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); border-color: transparent; }
+    textarea { resize: vertical; min-height: 90px; }
+    .form-msg { margin-top: 12px; font-size: 0.9rem; color: var(--accent); min-height: 1.2em; }
+
+    .product .thumb { font-size: 2.4rem; background: var(--accent-soft); border-radius: 8px; text-align: center; padding: 24px 0; }
+    .product .price { font-weight: 600; font-size: 1.1rem; }
+
+    .console { background: var(--code-bg); color: var(--code-ink); border-radius: 12px; overflow: hidden; }
+    .console-head { display: flex; justify-content: space-between; align-items: center; padding: 12px 20px; border-bottom: 1px solid #333; font-size: 0.9rem; }
+    .console-head button { background: #333; color: #fff; padding: 6px 14px; font-size: 0.8rem; }
+    #dl-log { font-family: 'Courier New', monospace; font-size: 0.82rem; padding: 20px; max-height: 360px; overflow-y: auto; white-space: pre-wrap; }
+    .log-entry { padding: 10px 0; border-bottom: 1px dashed #333; }
+    .log-entry .time { color: #888; }
+    .log-empty { color: #888; }
+
+    footer { text-align: center; padding: 40px; color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--line); }
+
+    @media (max-width: 640px) {
+      nav { padding: 14px 20px; }
+      .nav-links { gap: 14px; font-size: 0.85rem; }
+      section, .hero { padding-left: 20px; padding-right: 20px; }
+      .form-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <!-- PASTE YOUR GTM <body> (noscript) SNIPPET HERE -->
+
+  <nav>
+    <div class="logo">🏷 GTM Training Playground</div>
+    <div class="nav-links">
+      <a href="#events">Events</a>
+      <a href="#form">Form</a>
+      <a href="#products">Products</a>
+      <a href="#datalayer">DataLayer</a>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="eyebrow">Google Tag Manager Training Playground</div>
+    <h1>Learn GTM by<br /><em>doing, not reading</em></h1>
+    <p>Click buttons, fill forms, add products and watch real dataLayer events fire. Everything here is wired up so you can practise tags, triggers and variables.</p>
+    <div class="btn-row">
+      <button class="btn-primary" id="cta-get-started">Get Started</button>
+      <button class="btn-secondary" id="cta-view-docs">View Docs</button>
+    </div>
+  </header>
+
+  <section id="events">
+    <div class="section-label">Triggers</div>
+    <h2>Custom Event Buttons</h2>
+    <div class="grid">
+      <div class="card">
+        <div class="icon">🖱️</div>
+        <h3>Click Event</h3>
+        <p>Fires a <code>button_click</code> event. Practise setting up a Custom Event trigger in GTM.</p>
+        <button class="btn-primary" id="btn-click-event">Fire Click Event</button>
+      </div>
+      <div class="card">
+        <div class="icon">📄</div>
+        <h3>Page View</h3>
+        <p>Pushes a <code>virtual_page_view</code>, useful for single-page app tracking practice.</p>
+        <button class="btn-primary" id="btn-page-view">Simulate Page View</button>
+      </div>
+      <div class="card">
+        <div class="icon">🔐</div>
+        <h3>Login Event</h3>
+        <p>Fires a <code>login</code> event with a method variable. Test user-scoped variables.</p>
+        <button class="btn-primary" id="btn-login">Simulate Login</button>
+      </div>
+      <div class="card">
+        <div class="icon">🔍</div>
+        <h3>Search Event</h3>
+        <p>Pushes a <code>search</code> event with a search term. Practise capturing search queries.</p>
+        <button class="btn-primary" id="btn-search">Simulate Search</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="form">
+    <div class="section-label">Form Tracking</div>
+    <h2>Lead Form</h2>
+    <form class="form-wrap" id="lead_form" name="Lead Form" novalidate>
+      <div class="form-row">
+        <div class="field">
+          <label for="first_name">First Name</label>
+          <input type="text" id="first_name" name="first_name" />
+        </div>
+        <div class="field">
+          <label for="last_name">Last Name</label>
+          <input type="text" id="last_name" name="last_name" />
+        </div>
+      </div>
+      <div class="field">
+        <label for="email">Email Address</label>
+        <input type="email" id="email" name="email" />
+      </div>
+      <div class="field">
+        <label for="interest">Interest</label>
+        <select id="interest" name="interest">
+          <option value="">Select one…</option>
+          <option value="analytics">Analytics</option>
+          <option value="paid_ads">Paid Ads</option>
+          <option value="seo">SEO</option>
+          <option value="gtm">Google Tag Manager</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="message">Message</label>
+        <textarea id="message" name="message"></textarea>
+      </div>
+      <button type="submit" class="btn-primary" id="btn-submit-form">Submit Form →</button>
+      <div class="form-msg" id="form-msg"></div>
+    </form>
+  </section>
+
+  <section id="products">
+    <div class="section-label">Ecommerce</div>
+    <h2>Product Listing</h2>
+    <div class="grid">
+      <div class="card product">
+        <div class="thumb">📦</div>
+        <h3>GTM Starter Kit</h3>
+        <div class="price">₹999</div>
+        <button class="btn-primary add-to-cart" data-id="SKU-001" data-name="GTM Starter Kit" data-price="999">Add to Cart</button>
+      </div>
+      <div class="card product">
+        <div class="thumb">📊</div>
+        <h3>Analytics Bundle</h3>
+        <div class="price">₹1,999</div>
+        <button class="btn-primary add-to-cart" data-id="SKU-002" data-name="Analytics Bundle" data-price="1999">Add to Cart</button>
+      </div>
+      <div class="card product">
+        <div class="thumb">🎯</div>
+        <h3>Ads Tracking Pro</h3>
+        <div class="price">₹2,499</div>
+        <button class="btn-primary add-to-cart" data-id="SKU-003" data-name="Ads Tracking Pro" data-price="2499">Add to Cart</button>
+      </div>
+      <div class="card product">
+        <div class="thumb">🚀</div>
+        <h3>Full GTM Course</h3>
+        <div class="price">₹4,999</div>
+        <button class="btn-primary add-to-cart" data-id="SKU-004" data-name="Full GTM Course" data-price="4999">Add to Cart</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="datalayer">
+    <div class="section-label">Debug</div>
+    <h2>dataLayer Console</h2>
+    <div class="console">
+      <div class="console-head">
+        <span>▶ Live dataLayer Events</span>
+        <button id="btn-clear">Clear</button>
+      </div>
+      <div id="dl-log"><div class="log-empty">No events yet. Interact with the page above ↑</div></div>
+    </div>
+  </section>
+
+  <footer>Built for learning Google Tag Manager. Add your GTM container snippet to see tags fire.</footer>
+
+  <script>
+    window.dataLayer = window.dataLayer || [];
+
+    var logEl = document.getElementById('dl-log');
+
+    function showInConsole(obj) {
+      var empty = logEl.querySelector('.log-empty');
+      if (empty) empty.remove();
+      var entry = document.createElement('div');
+      entry.className = 'log-entry';
+      var time = new Date().toLocaleTimeString();
+      entry.innerHTML = '<span class="time">[' + time + ']</span>\n' + JSON.stringify(obj, null, 2);
+      logEl.prepend(entry);
+    }
+
+    // Push to the dataLayer and show it in the on-page console
+    function track(obj) {
+      window.dataLayer.push(obj);
+      showInConsole(obj);
+    }
+
+    // Hero buttons
+    document.getElementById('cta-get-started').addEventListener('click', function () {
+      track({ event: 'cta_click', button: 'Get Started', location: 'hero' });
+      document.getElementById('events').scrollIntoView();
+    });
+    document.getElementById('cta-view-docs').addEventListener('click', function () {
+      track({ event: 'cta_click', button: 'View Docs', location: 'hero' });
+    });
+
+    // Custom event buttons
+    document.getElementById('btn-click-event').addEventListener('click', function () {
+      track({ event: 'button_click', label: 'Click Me', category: 'engagement' });
+    });
+    document.getElementById('btn-page-view').addEventListener('click', function () {
+      track({ event: 'virtual_page_view', page_path: '/about', page_title: 'About Page' });
+    });
+    document.getElementById('btn-login').addEventListener('click', function () {
+      track({ event: 'login', method: 'Google', user_id: 'usr_12345' });
+    });
+    document.getElementById('btn-search').addEventListener('click', function () {
+      track({ event: 'search', search_term: 'google tag manager tutorial' });
+    });
+
+    // Lead form (name and email are not pushed: GA4 does not allow personal data)
+    document.getElementById('lead_form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      track({
+        event: 'form_submit',
+        form_id: 'lead_form',
+        form_name: 'Lead Form',
+        interest: document.getElementById('interest').value || 'not_selected'
+      });
+      document.getElementById('form-msg').textContent = 'Thanks! form_submit was pushed to the dataLayer.';
+      this.reset();
+    });
+
+    // Add to cart
+    document.querySelectorAll('.add-to-cart').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        track({
+          event: 'add_to_cart',
+          item_name: btn.dataset.name,
+          item_id: btn.dataset.id,
+          price: Number(btn.dataset.price),
+          currency: 'INR',
+          quantity: 1
+        });
+      });
+    });
+
+    document.getElementById('btn-clear').addEventListener('click', function () {
+      logEl.innerHTML = '<div class="log-empty">No events yet. Interact with the page above ↑</div>';
+    });
+  </script>
+</body>
+</html>
