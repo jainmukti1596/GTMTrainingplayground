@@ -105,7 +105,21 @@
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-N9Q6R9NR"
 height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <!-- End Google Tag Manager (noscript) -->
-
+   
+window.dataLayer.push({ ecommerce: null }); // clears the previous ecommerce object
+window.dataLayer.push({
+  event: 'add_to_cart',
+  ecommerce: {
+    currency: 'INR',
+    value: 500,
+    items: [{
+      item_id: 'SKU_001',
+      item_name: 'Demo Shirt',
+      price: 500,
+      quantity: 1
+    }]
+  }
+});
   <nav>
     <div class="logo">🏷 GTM Training Playground</div>
     <div class="nav-links">
