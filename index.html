@@ -80,6 +80,16 @@
 
     .product .thumb { font-size: 2.4rem; background: var(--accent-soft); border-radius: 8px; text-align: center; padding: 24px 0; }
     .product .price { font-weight: 600; font-size: 1.1rem; }
+    .cart-wrap { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 24px; }
+    .cart-head { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:16px; }
+    .cart-count { background:var(--accent-soft); color:var(--accent); border-radius:999px; padding:4px 10px; font-size:.85rem; font-weight:600; }
+    .cart-item { display:grid; grid-template-columns:1fr auto auto; gap:16px; align-items:center; padding:14px 0; border-bottom:1px solid var(--line); }
+    .cart-item small { color:var(--muted); display:block; }
+    .cart-actions { display:flex; align-items:center; gap:8px; }
+    .cart-actions button { padding:6px 10px; background:var(--accent-soft); color:var(--accent); }
+    .cart-remove { background:transparent !important; color:#9b3d32 !important; }
+    .cart-total { display:flex; justify-content:space-between; font-weight:600; font-size:1.1rem; padding-top:18px; }
+    .cart-empty { color:var(--muted); padding:12px 0; }
 
     .console { background: var(--code-bg); color: var(--code-ink); border-radius: 12px; overflow: hidden; }
     .console-head { display: flex; justify-content: space-between; align-items: center; padding: 12px 20px; border-bottom: 1px solid #333; font-size: 0.9rem; }
@@ -225,6 +235,15 @@
     </div>
   </section>
 
+  <section id="cart">
+    <div class="section-label">Shopping cart</div>
+    <h2>Your Cart <span class="cart-count" id="cart-count">0 items</span></h2>
+    <div class="cart-wrap">
+      <div id="cart-items" aria-live="polite"><p class="cart-empty">Your cart is empty. Add a product above to get started.</p></div>
+      <div class="cart-total"><span>Total</span><span id="cart-total">₹0</span></div>
+    </div>
+  </section>
+
   <section id="datalayer">
     <div class="section-label">Debug</div>
     <h2>dataLayer Console</h2>
@@ -243,6 +262,70 @@
     window.dataLayer = window.dataLayer || [];
 
     var logEl = document.getElementById('dl-log');
+    // Demo cart state: this exists only in the current page session.
+    var cart = [];
+    var currency = 'INR';
+
+    function renderCart() {
+      var itemsEl = document.getElementById('cart-items');
+      var count = cart.reduce(function (sum, item) { return sum + item.quantity; }, 0);
+      var total = cart.reduce(function (sum, item) { return sum + item.price * item.quantity; }, 0);
+      document.getElementById('cart-count').textContent = count + (count === 1 ? ' item' : ' items');
+      document.getElementById('cart-total').textContent = '₹' + total.toLocaleString('en-IN');
+      itemsEl.innerHTML = '';
+      if (!cart.length) {
+        var empty = document.createElement('p');
+        empty.className = 'cart-empty';
+        empty.textContent = 'Your cart is empty. Add a product above to get started.';
+        itemsEl.appendChild(empty);
+        return;
+      }
+      cart.forEach(function (item) {
+        var row = document.createElement('div');
+        row.className = 'cart-item';
+        var info = document.createElement('div');
+        var name = document.createElement('strong');
+        name.textContent = item.name;
+        var sku = document.createElement('small');
+        sku.textContent = item.id + ' · ₹' + item.price.toLocaleString('en-IN') + ' each';
+        info.appendChild(name); info.appendChild(sku);
+        var actions = document.createElement('div');
+        actions.className = 'cart-actions';
+        var minus = document.createElement('button'); minus.type = 'button'; minus.textContent = '−';
+        minus.setAttribute('aria-label', 'Decrease quantity of ' + item.name);
+        minus.addEventListener('click', function () { changeCartQuantity(item.id, -1); });
+        var qty = document.createElement('span'); qty.textContent = item.quantity;
+        var plus = document.createElement('button'); plus.type = 'button'; plus.textContent = '+';
+        plus.setAttribute('aria-label', 'Increase quantity of ' + item.name);
+        plus.addEventListener('click', function () { changeCartQuantity(item.id, 1); });
+        actions.append(minus, qty, plus);
+        var remove = document.createElement('button'); remove.type = 'button'; remove.className = 'cart-remove'; remove.textContent = 'Remove';
+        remove.addEventListener('click', function () { removeCartItem(item.id); });
+        row.append(info, actions, remove);
+        itemsEl.appendChild(row);
+      });
+    }
+
+    function changeCartQuantity(id, delta) {
+      var item = cart.find(function (product) { return product.id === id; });
+      if (!item) return;
+      if (delta < 0 && item.quantity === 1) { removeCartItem(id); return; }
+      item.quantity += delta;
+      renderCart();
+    }
+
+    function removeCartItem(id) {
+      var index = cart.findIndex(function (item) { return item.id === id; });
+      if (index === -1) return;
+      var item = cart[index];
+      window.dataLayer.push({ ecommerce: null });
+      track({ event: 'remove_from_cart', ecommerce: {
+        currency: currency, value: item.price * item.quantity,
+        items: [{ item_id: item.id, item_name: item.name, price: item.price, quantity: item.quantity }]
+      }});
+      cart.splice(index, 1);
+      renderCart();
+    }
 
     function showInConsole(obj) {
       var empty = logEl.querySelector('.log-empty');
@@ -296,29 +379,31 @@
       this.reset();
     });
 
-    // Add to cart (GA4 recommended ecommerce format)
+    // Add to cart: update the visible cart AND push a GA4 ecommerce event.
     document.querySelectorAll('.add-to-cart').forEach(function (btn) {
       btn.addEventListener('click', function () {
-        var price = Number(btn.dataset.price);
+        var product = {
+          id: btn.dataset.id,
+          name: btn.dataset.name,
+          price: Number(btn.dataset.price)
+        };
+        var existing = cart.find(function (item) { return item.id === product.id; });
+        if (existing) existing.quantity += 1;
+        else cart.push({ id: product.id, name: product.name, price: product.price, quantity: 1 });
+        renderCart();
 
-        // Clear the previous ecommerce object so old data does not carry over
         window.dataLayer.push({ ecommerce: null });
-
         track({
           event: 'add_to_cart',
           ecommerce: {
-            currency: 'INR',
-            value: price,
-            items: [{
-              item_id: btn.dataset.id,
-              item_name: btn.dataset.name,
-              price: price,
-              quantity: 1
-            }]
+            currency: currency,
+            value: product.price,
+            items: [{ item_id: product.id, item_name: product.name, price: product.price, quantity: 1 }]
           }
         });
       });
     });
+    renderCart();
 
     // Clear the on-page console
     document.getElementById('btn-clear').addEventListener('click', function () {
