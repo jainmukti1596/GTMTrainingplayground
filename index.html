@@ -1,18 +1,17 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-   <!-- Google Tag Manager -->
+  <!-- Google Tag Manager -->
   <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
   new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
   j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
   })(window,document,'script','dataLayer','GTM-N9Q6R9NR');</script>
   <!-- End Google Tag Manager -->
+
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>GTM Training Playground</title>
-
- <head>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -100,11 +99,12 @@
     }
   </style>
 </head>
+
 <body>
-<!-- Google Tag Manager (noscript) -->
-<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-N9Q6R9NR"
-height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
-<!-- End Google Tag Manager (noscript) -->
+  <!-- Google Tag Manager (noscript) -->
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-N9Q6R9NR"
+  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+  <!-- End Google Tag Manager (noscript) -->
 
   <nav>
     <div class="logo">🏷 GTM Training Playground</div>
@@ -237,7 +237,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     </div>
   </section>
 
-  <footer>Built for learning Google Tag Manager. Add your GTM container snippet to see tags fire.</footer>
+  <footer>Built for learning Google Tag Manager.</footer>
 
   <script>
     window.dataLayer = window.dataLayer || [];
@@ -296,34 +296,31 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       this.reset();
     });
 
-    // Add to cart
+    // Add to cart (GA4 recommended ecommerce format)
     document.querySelectorAll('.add-to-cart').forEach(function (btn) {
       btn.addEventListener('click', function () {
+        var price = Number(btn.dataset.price);
+
+        // Clear the previous ecommerce object so old data does not carry over
+        window.dataLayer.push({ ecommerce: null });
+
         track({
           event: 'add_to_cart',
-          item_name: btn.dataset.name,
-          item_id: btn.dataset.id,
-          price: Number(btn.dataset.price),
-          currency: 'INR',
-          quantity: 1
+          ecommerce: {
+            currency: 'INR',
+            value: price,
+            items: [{
+              item_id: btn.dataset.id,
+              item_name: btn.dataset.name,
+              price: price,
+              quantity: 1
+            }]
+          }
         });
       });
     });
-<script>   
-window.dataLayer.push({ ecommerce: null }); // clears the previous ecommerce object
-window.dataLayer.push({
-  event: 'add_to_cart',
-  ecommerce: {
-    currency: 'INR',
-    value: 500,
-    items: [{
-      item_id: 'SKU_001',
-      item_name: 'Demo Shirt',
-      price: 500,
-      quantity: 1
-    }]
-  }
-     /<script>
+
+    // Clear the on-page console
     document.getElementById('btn-clear').addEventListener('click', function () {
       logEl.innerHTML = '<div class="log-empty">No events yet. Interact with the page above ↑</div>';
     });
