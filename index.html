@@ -235,14 +235,7 @@
     </div>
   </section>
 
-  <section id="cart">
-    <div class="section-label">Shopping cart</div>
-    <h2>Your Cart <span class="cart-count" id="cart-count">0 items</span></h2>
-    <div class="cart-wrap">
-      <div id="cart-items" aria-live="polite"><p class="cart-empty">Your cart is empty. Add a product above to get started.</p></div>
-      <div class="cart-total"><span>Total</span><span id="cart-total">₹0</span></div>
-    </div>
-  </section>
+
   <section id="checkout">
     <div class="section-label">Checkout</div>
     <h2>Your Cart</h2>
@@ -272,7 +265,63 @@
   <footer>Built for learning Google Tag Manager.</footer>
 
   <script>
-        // Cart and ecommerce events
+    window.dataLayer = window.dataLayer || [];
+    var logEl = document.getElementById('dl-log');
+
+    function showInConsole(obj) {
+      var empty = logEl.querySelector('.log-empty');
+      if (empty) empty.remove();
+      var entry = document.createElement('div');
+      entry.className = 'log-entry';
+      var time = new Date().toLocaleTimeString();
+      entry.innerHTML = '<span class="time">[' + time + ']</span>\n' + JSON.stringify(obj, null, 2);
+      logEl.prepend(entry);
+    }
+
+    function track(obj) {
+      window.dataLayer.push(obj);
+      showInConsole(obj);
+    }
+
+    // Hero and custom event buttons
+    document.getElementById('cta-get-started').addEventListener('click', function () {
+      track({ event: 'cta_click', button: 'Get Started', location: 'hero' });
+      document.getElementById('events').scrollIntoView();
+    });
+    document.getElementById('cta-view-docs').addEventListener('click', function () {
+      track({ event: 'cta_click', button: 'View Docs', location: 'hero' });
+    });
+    document.getElementById('btn-click-event').addEventListener('click', function () {
+      track({ event: 'button_click', label: 'Click Me', category: 'engagement' });
+    });
+    document.getElementById('btn-page-view').addEventListener('click', function () {
+      track({ event: 'virtual_page_view', page_path: '/about', page_title: 'About Page' });
+    });
+    document.getElementById('btn-login').addEventListener('click', function () {
+      track({ event: 'login', method: 'Google', user_id: 'usr_12345' });
+    });
+    document.getElementById('btn-search').addEventListener('click', function () {
+      track({ event: 'search', search_term: 'google tag manager tutorial' });
+    });
+
+    // Lead form
+    document.getElementById('lead_form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      track({
+        event: 'form_submit',
+        form_id: 'lead_form',
+        form_name: 'Lead Form',
+        interest: document.getElementById('interest').value || 'not_selected'
+      });
+      document.getElementById('form-msg').textContent = 'Thanks! form_submit was pushed to the dataLayer.';
+      this.reset();
+    });
+
+    document.getElementById('btn-clear').addEventListener('click', function () {
+      logEl.innerHTML = '<div class="log-empty">No events yet. Interact with the page above ↑</div>';
+    });
+
+    // Cart and ecommerce events
     var cart = [];
 
     function toGA4Item(i) {
