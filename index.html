@@ -243,7 +243,20 @@
       <div class="cart-total"><span>Total</span><span id="cart-total">₹0</span></div>
     </div>
   </section>
-
+  <section id="checkout">
+    <div class="section-label">Checkout</div>
+    <h2>Your Cart</h2>
+    <div class="form-wrap">
+      <div id="cart-items"><p class="form-msg">Your cart is empty.</p></div>
+      <p style="margin:16px 0;font-weight:600;">Total: ₹<span id="cart-total">0</span></p>
+      <button class="btn-primary" id="btn-begin-checkout" disabled>Begin Checkout</button>
+      <div id="checkout-step" hidden style="margin-top:20px;">
+        <p class="form-msg">Checkout started. Place the order to finish.</p>
+        <button class="btn-primary" id="btn-purchase">Place Order</button>
+      </div>
+      <div class="form-msg" id="purchase-msg"></div>
+    </div>
+  </section>
   <section id="datalayer">
     <div class="section-label">Debug</div>
     <h2>dataLayer Console</h2>
@@ -259,155 +272,66 @@
   <footer>Built for learning Google Tag Manager.</footer>
 
   <script>
-    window.dataLayer = window.dataLayer || [];
-
-    var logEl = document.getElementById('dl-log');
-    // Demo cart state: this exists only in the current page session.
+        // Cart and ecommerce events
     var cart = [];
-    var currency = 'INR';
+
+    function toGA4Item(i) {
+      return { item_id: i.item_id, item_name: i.item_name, price: i.price, quantity: i.quantity };
+    }
 
     function renderCart() {
-      var itemsEl = document.getElementById('cart-items');
-      var count = cart.reduce(function (sum, item) { return sum + item.quantity; }, 0);
-      var total = cart.reduce(function (sum, item) { return sum + item.price * item.quantity; }, 0);
-      document.getElementById('cart-count').textContent = count + (count === 1 ? ' item' : ' items');
-      document.getElementById('cart-total').textContent = '₹' + total.toLocaleString('en-IN');
-      itemsEl.innerHTML = '';
+      var box = document.getElementById('cart-items');
+      var total = 0;
       if (!cart.length) {
-        var empty = document.createElement('p');
-        empty.className = 'cart-empty';
-        empty.textContent = 'Your cart is empty. Add a product above to get started.';
-        itemsEl.appendChild(empty);
-        return;
+        box.innerHTML = '<p class="form-msg">Your cart is empty.</p>';
+      } else {
+        box.innerHTML = cart.map(function (i) {
+          total += i.price * i.quantity;
+          return '<p>' + i.item_name + ' x ' + i.quantity + ' = ₹' + (i.price * i.quantity) + '</p>';
+        }).join('');
       }
-      cart.forEach(function (item) {
-        var row = document.createElement('div');
-        row.className = 'cart-item';
-        var info = document.createElement('div');
-        var name = document.createElement('strong');
-        name.textContent = item.name;
-        var sku = document.createElement('small');
-        sku.textContent = item.id + ' · ₹' + item.price.toLocaleString('en-IN') + ' each';
-        info.appendChild(name); info.appendChild(sku);
-        var actions = document.createElement('div');
-        actions.className = 'cart-actions';
-        var minus = document.createElement('button'); minus.type = 'button'; minus.textContent = '−';
-        minus.setAttribute('aria-label', 'Decrease quantity of ' + item.name);
-        minus.addEventListener('click', function () { changeCartQuantity(item.id, -1); });
-        var qty = document.createElement('span'); qty.textContent = item.quantity;
-        var plus = document.createElement('button'); plus.type = 'button'; plus.textContent = '+';
-        plus.setAttribute('aria-label', 'Increase quantity of ' + item.name);
-        plus.addEventListener('click', function () { changeCartQuantity(item.id, 1); });
-        actions.append(minus, qty, plus);
-        var remove = document.createElement('button'); remove.type = 'button'; remove.className = 'cart-remove'; remove.textContent = 'Remove';
-        remove.addEventListener('click', function () { removeCartItem(item.id); });
-        row.append(info, actions, remove);
-        itemsEl.appendChild(row);
-      });
+      document.getElementById('cart-total').textContent = total;
+      document.getElementById('btn-begin-checkout').disabled = !cart.length;
+      return total;
     }
 
-    function changeCartQuantity(id, delta) {
-      var item = cart.find(function (product) { return product.id === id; });
-      if (!item) return;
-      if (delta < 0 && item.quantity === 1) { removeCartItem(id); return; }
-      item.quantity += delta;
-      renderCart();
-    }
-
-    function removeCartItem(id) {
-      var index = cart.findIndex(function (item) { return item.id === id; });
-      if (index === -1) return;
-      var item = cart[index];
-      window.dataLayer.push({ ecommerce: null });
-      track({ event: 'remove_from_cart', ecommerce: {
-        currency: currency, value: item.price * item.quantity,
-        items: [{ item_id: item.id, item_name: item.name, price: item.price, quantity: item.quantity }]
-      }});
-      cart.splice(index, 1);
-      renderCart();
-    }
-
-    function showInConsole(obj) {
-      var empty = logEl.querySelector('.log-empty');
-      if (empty) empty.remove();
-      var entry = document.createElement('div');
-      entry.className = 'log-entry';
-      var time = new Date().toLocaleTimeString();
-      entry.innerHTML = '<span class="time">[' + time + ']</span>\n' + JSON.stringify(obj, null, 2);
-      logEl.prepend(entry);
-    }
-
-    // Push to the dataLayer and show it in the on-page console
-    function track(obj) {
-      window.dataLayer.push(obj);
-      showInConsole(obj);
-    }
-
-    // Hero buttons
-    document.getElementById('cta-get-started').addEventListener('click', function () {
-      track({ event: 'cta_click', button: 'Get Started', location: 'hero' });
-      document.getElementById('events').scrollIntoView();
-    });
-    document.getElementById('cta-view-docs').addEventListener('click', function () {
-      track({ event: 'cta_click', button: 'View Docs', location: 'hero' });
-    });
-
-    // Custom event buttons
-    document.getElementById('btn-click-event').addEventListener('click', function () {
-      track({ event: 'button_click', label: 'Click Me', category: 'engagement' });
-    });
-    document.getElementById('btn-page-view').addEventListener('click', function () {
-      track({ event: 'virtual_page_view', page_path: '/about', page_title: 'About Page' });
-    });
-    document.getElementById('btn-login').addEventListener('click', function () {
-      track({ event: 'login', method: 'Google', user_id: 'usr_12345' });
-    });
-    document.getElementById('btn-search').addEventListener('click', function () {
-      track({ event: 'search', search_term: 'google tag manager tutorial' });
-    });
-
-    // Lead form (name and email are not pushed: GA4 does not allow personal data)
-    document.getElementById('lead_form').addEventListener('submit', function (e) {
-      e.preventDefault();
-      track({
-        event: 'form_submit',
-        form_id: 'lead_form',
-        form_name: 'Lead Form',
-        interest: document.getElementById('interest').value || 'not_selected'
-      });
-      document.getElementById('form-msg').textContent = 'Thanks! form_submit was pushed to the dataLayer.';
-      this.reset();
-    });
-
-    // Add to cart: update the visible cart AND push a GA4 ecommerce event.
     document.querySelectorAll('.add-to-cart').forEach(function (btn) {
       btn.addEventListener('click', function () {
-        var product = {
-          id: btn.dataset.id,
-          name: btn.dataset.name,
-          price: Number(btn.dataset.price)
-        };
-        var existing = cart.find(function (item) { return item.id === product.id; });
-        if (existing) existing.quantity += 1;
-        else cart.push({ id: product.id, name: product.name, price: product.price, quantity: 1 });
+        var id = btn.dataset.id;
+        var existing = cart.find(function (i) { return i.item_id === id; });
+        if (existing) {
+          existing.quantity++;
+        } else {
+          cart.push({ item_id: id, item_name: btn.dataset.name, price: Number(btn.dataset.price), quantity: 1 });
+        }
         renderCart();
-
-        window.dataLayer.push({ ecommerce: null });
-        track({
-          event: 'add_to_cart',
-          ecommerce: {
-            currency: currency,
-            value: product.price,
-            items: [{ item_id: product.id, item_name: product.name, price: product.price, quantity: 1 }]
-          }
-        });
+        track({ event: 'add_to_cart', item_name: btn.dataset.name, item_id: id, price: Number(btn.dataset.price), currency: 'INR', quantity: 1 });
       });
     });
-    renderCart();
 
-    // Clear the on-page console
-    document.getElementById('btn-clear').addEventListener('click', function () {
-      logEl.innerHTML = '<div class="log-empty">No events yet. Interact with the page above ↑</div>';
+    document.getElementById('btn-begin-checkout').addEventListener('click', function () {
+      var total = renderCart();
+      document.getElementById('checkout-step').hidden = false;
+      track({ ecommerce: null });
+      track({
+        event: 'begin_checkout',
+        ecommerce: { currency: 'INR', value: total, items: cart.map(toGA4Item) }
+      });
+    });
+
+    document.getElementById('btn-purchase').addEventListener('click', function () {
+      if (!cart.length) return;
+      var total = renderCart();
+      var orderId = 'ORD-' + Date.now();
+      track({ ecommerce: null });
+      track({
+        event: 'purchase',
+        ecommerce: { transaction_id: orderId, currency: 'INR', value: total, items: cart.map(toGA4Item) }
+      });
+      document.getElementById('purchase-msg').textContent = 'Order ' + orderId + ' placed. purchase event pushed.';
+      cart = [];
+      renderCart();
+      document.getElementById('checkout-step').hidden = true;
     });
   </script>
 </body>
